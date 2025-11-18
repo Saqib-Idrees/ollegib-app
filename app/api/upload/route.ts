@@ -85,7 +85,7 @@ export async function POST(request: NextRequest) {
     const processedRows = [];
     
     for (const row of excelData) {
-      if (!row.handle || !row.description) {
+      if (!row.handle || !row.description || !row.sku) {
         continue;
       }
 
@@ -94,14 +94,28 @@ export async function POST(request: NextRequest) {
         const enhancedDescription = await enhanceDescription(row.description, {
           mode: 'standard',
         });
-          console.log(enhancedDescription);
+        
+        // Avoid repeating SKU in the rephrased description if original already contained it
+        const originalContainsSku = row.description.toLowerCase().includes(row.sku.toLowerCase());
+        let rephrased = enhancedDescription || '';
+        if (originalContainsSku && rephrased) {
+          const skuRegex = new RegExp(row.sku.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          rephrased = rephrased.replace(skuRegex, '').replace(/\s{2,}/g, ' ').trim();
+        }
+
+        // Convert internal newlines to literal \n markers for display
+        rephrased = rephrased.replace(/\r\n|\r|\n/g, '\\n ').trim();
+
+        const modelId = row.sku.split('-')[0] || '';
+        const templated = `<p>${rephrased}</p>\\n<p>Product SKU: ${row.sku} \\n Model ID: ${modelId}</p>`;
+        
         if (dbAvailable) {
           // Save to database
           const savedRow = await db.processedData.create({
             data: {
               handle: row.handle,
               description_old: row.description,
-              description_new: enhancedDescription,
+              description_new: templated,
               sessionId: sessionId,
             },
           });
@@ -110,7 +124,7 @@ export async function POST(request: NextRequest) {
           processedRows.push({
             handle: row.handle,
             description_old: row.description,
-            description_new: enhancedDescription,
+            description_new: templated,
             sessionId: sessionId,
           });
         }
@@ -138,32 +152,12 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    // Create downloadable Excel file (works with or without DB persistence)
-    let downloadUrl: string | undefined;
-    try {
-      const excelBuffer = createExcelBuffer(
-        processedRows as any
-      );
-      const fileId = randomUUID();
-      const fileName = `enhanced-descriptions-${fileId}.xlsx`;
-      const downloadsDir = path.join(process.cwd(), 'public', 'downloads');
-      if (!fs.existsSync(downloadsDir)) {
-        fs.mkdirSync(downloadsDir, { recursive: true });
-      }
-      const filePath = path.join(downloadsDir, fileName);
-      fs.writeFileSync(filePath, excelBuffer);
-      downloadUrl = `/downloads/${fileName}`;
-    } catch (fileErr) {
-      console.error('Failed to write Excel file:', fileErr);
-    }
-
     return NextResponse.json({
       success: true,
       message: `Successfully processed ${processedRows.length} rows`,
       sessionId: sessionId,
       processedCount: processedRows.length,
       persisted: dbAvailable,
-      downloadUrl,
     });
 
   } catch (error) {

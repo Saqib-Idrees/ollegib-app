@@ -117,54 +117,84 @@ export default function AnalyzeImagesTab() {
   };
 
   return (
-    <div className="space-y-6">
-      {/* Options */}
-      <div className="rounded-2xl border p-4 space-y-3">
-        <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={exportExcel} onChange={(e) => setExportExcel(e.target.checked)} />
-            Excel export
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input type="checkbox" checked={exportZip} onChange={(e) => setExportZip(e.target.checked)} />
-            ZIP export (rename by AI title)
-          </label>
-          <label className="flex items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              checked={excelThumbnails}
-              onChange={(e) => setExcelThumbnails(e.target.checked)}
-              disabled={!exportExcel}
-            />
-            Show thumbnails in Excel (PNG/JPEG)
-          </label>
-        </div>
-        <p className="text-xs text-gray-500">
-          Excel columns: Image/Filename, Title, Alt/Description. ZIP keeps original image quality and uses SEO-friendly filenames.
-        </p>
+    <div className="bg-white rounded-xl border border-gray-200 p-8 max-w-3xl mx-auto space-y-6">
+      {/* Header */}
+      <div className="text-center">
+        <h1 className="text-2xl font-bold text-gray-900">Analyze Product Images</h1>
+        <p className="mt-2 text-sm text-gray-600">Upload images to extract AI-powered insights and descriptions</p>
       </div>
 
-      {/* File input */}
-      <input
-        type="file"
-        accept=".jpg,.jpeg,.png,.webp,.gif"
-        multiple
-        onChange={handleFilePick}
-        className="block w-full cursor-pointer rounded-lg border p-2"
-      />
+      {/* Options */}
+      <div className="space-y-3">
+  <label className="flex items-center gap-2 text-sm text-gray-700">
+    <input
+      type="checkbox"
+      checked={exportExcel}
+      onChange={(e) => setExportExcel(e.target.checked)}
+      className="h-4 w-4 rounded border-gray-300 accent-[#9333EA] focus:ring-0 cursor-pointer"
+    />
+    Excel export
+  </label>
+
+  <label className="flex items-center gap-2 text-sm text-gray-700">
+    <input
+      type="checkbox"
+      checked={exportZip}
+      onChange={(e) => setExportZip(e.target.checked)}
+      className="h-4 w-4 rounded border-gray-300 accent-[#9333EA] focus:ring-0 cursor-pointer"
+    />
+    ZIP export (rename by AI title)
+  </label>
+
+  <label className="flex items-center gap-2 text-sm text-gray-700">
+    <input
+      type="checkbox"
+      checked={excelThumbnails}
+      onChange={(e) => setExcelThumbnails(e.target.checked)}
+      disabled={!exportExcel}
+      className="h-4 w-4 rounded border-gray-300 accent-[#9333EA] focus:ring-0 cursor-pointer disabled:opacity-50"
+    />
+    Show thumbnails in Excel (PNG/JPEG)
+  </label>
+
+  <p className="text-xs text-gray-500">
+    Excel columns: Image/Filename, Title, Alt/Description. ZIP keeps original image quality and uses SEO-friendly filenames.
+  </p>
+</div>
+
+      {/* File input - Drop zone */}
+      <div className="relative rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 p-12 text-center">
+        <input
+          type="file"
+          accept=".jpg,.jpeg,.png,.webp,.gif"
+          multiple
+          onChange={handleFilePick}
+          className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+        />
+        <div className="pointer-events-none">
+          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-purple-100">
+            <svg className="h-8 w-8 text-purple-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <p className="text-base font-semibold text-gray-900">Drop your images here</p>
+          <p className="mt-1 text-sm text-gray-500">or click to browse from your computer</p>
+          <button className="mt-4 rounded-xl bg-purple-600 px-6 py-2.5 text-sm font-medium text-white">
+            Choose Files
+          </button>
+        </div>
+      </div>
 
       {/* Selected count + progress */}
-      <div className="flex items-center gap-3 text-sm">
-        <span className="text-gray-700">
-          {files.length} file{files.length === 1 ? "" : "s"} selected
-        </span>
-        {loading && <span className="text-gray-500">• Uploading: {progress}%</span>}
+      <div className="text-center text-sm text-gray-600">
+        {files.length} file{files.length === 1 ? "" : "s"} selected
+        {loading && <span className="ml-2">• Uploading: {progress}%</span>}
       </div>
 
       {/* Progress bar */}
       {loading && (
         <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
-          <div className="h-2 bg-black transition-all" style={{ width: `${progress}%` }} />
+          <div className="h-2 bg-purple-600 transition-all" style={{ width: `${progress}%` }} />
         </div>
       )}
 
@@ -181,11 +211,39 @@ export default function AnalyzeImagesTab() {
         </div>
       )}
 
+      {/* Format info badges */}
+      <div className="flex flex-wrap items-center justify-center gap-4 text-xs">
+        <div className="flex items-center gap-1.5">
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-green-100">
+            <svg className="h-3 w-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <span className="text-gray-600">JPG, PNG, WEBP</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-green-100">
+            <svg className="h-3 w-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <span className="text-gray-600">Multiple images</span>
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-green-100">
+            <svg className="h-3 w-3 text-green-600" fill="currentColor" viewBox="0 0 20 20">
+              <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+            </svg>
+          </div>
+          <span className="text-gray-600">Max 10MB per file</span>
+        </div>
+      </div>
+
       {/* Analyze */}
       <button
         onClick={handleAnalyze}
         disabled={!canSubmit}
-        className="rounded-2xl bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        className="w-full rounded-xl bg-gray-400 px-4 py-3 text-sm font-medium text-white disabled:opacity-50 enabled:bg-gray-500 enabled:hover:bg-gray-600"
       >
         {loading ? "Analyzing..." : "Analyze & Export"}
       </button>
@@ -226,7 +284,7 @@ export default function AnalyzeImagesTab() {
               <a
                 href={excelUrl}
                 download
-                className="inline-block rounded-2xl bg-green-600 px-4 py-2 text-sm font-medium text-white"
+                className="inline-block bg-gradient-to-r from-[#b100fd] to-[#7a00f6] text-white rounded-lg font-medium cursor-pointer hover:from-[#7a00f6] hover:to-[#4200d5] transition-all duration-200 shadow-lg py-2 px-4 rounded-lg font-medium transition-colors items-center justify-center space-x-2"
               >
                 Download Excel
               </a>
@@ -235,7 +293,7 @@ export default function AnalyzeImagesTab() {
               <a
                 href={zipUrl}
                 download
-                className="inline-block rounded-2xl bg-blue-600 px-4 py-2 text-sm font-medium text-white"
+                className="inline-block bg-gradient-to-r from-[#b100fd] to-[#7a00f6] text-white rounded-lg font-medium cursor-pointer hover:from-[#7a00f6] hover:to-[#4200d5] transition-all duration-200 shadow-lg py-2 px-4 rounded-lg font-medium transition-colors items-center justify-center space-x-2"
               >
                 Download ZIP
               </a>
